@@ -40,15 +40,9 @@ const DongRunRender = (() => {
   }
   function fixUrl(u) {
     u = String(u || "").trim();
-    if (!u || u.includes("banner-default")) return PLACEHOLDER;
-    if (u.startsWith("data:")) return u;
-    if (u.startsWith("//")) u = "https:" + u;
-    if (u.startsWith("/wp-content/")) u = "https://anichin.moe" + u;
-    u = u.replace(/^http:\/\//i, "https://");
-    if (u.includes("anichin.")) {
-      return "https://wsrv.nl" + encodeURIComponent(u) + "&output=webp";
-    }
-    return u;
+    if (!u || u.startsWith("data:")) return u;
+    if (u.startsWith("//")) return "https:" + u;
+    return u.replace(/^http:\/\//i, "https://");
   }
   // goes through our own image proxy (see /api/img) — beats hotlink protection
   const EXTP = String((typeof window !== "undefined" && window.DR_PROXY) || "").replace(/\/+$/, "");
