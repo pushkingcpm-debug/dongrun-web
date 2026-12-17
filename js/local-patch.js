@@ -2,10 +2,22 @@
   const fixImg = (u) => {
     u = String(u || "").trim();
     if (!u || u.includes("banner-default")) return u;
+    if (u.startsWith("https://wsrv.nl")) {
+      const m = u.match(/(https?:\/\/anichin\.[^\s&"']+)/i);
+      if (m) u = m[1];
+      else {
+        const dec = decodeURIComponent(u);
+        const m2 = dec.match(/(https?:\/\/anichin\.[^\s&"']+)/i);
+        if (m2) u = m2[1];
+      }
+    }
     if (u.startsWith("//")) u = "https:" + u;
     if (u.startsWith("/wp-content/")) u = "https://anichin.moe" + u;
-    if (u.includes("anichin.") && !u.includes("wsrv.nl")) {
-      return "https://wsrv.nl" + encodeURIComponent(u) + "&output=webp";
+    if (u.includes("anichin.")) {
+      const proxy = new URL("https://wsrv.nl");
+      proxy.searchParams.set("url", u);
+      proxy.searchParams.set("output", "webp");
+      return proxy.toString();
     }
     return u;
   };
