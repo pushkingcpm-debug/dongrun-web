@@ -12,6 +12,13 @@ const server = spawn('node', ['server.js'], {
   stdio: 'ignore'
 });
 
+function fixUrl(u) {
+  if (!u || typeof u !== 'string') return '/img/banner-default.jpg';
+  if (u.startsWith('//')) return 'https:' + u;
+  if (u.startsWith('/')) return 'https://anichin.moe' + u;
+  return u;
+}
+
 async function fetchJson(ep) {
   try {
     const r = await fetch(API_URL + ep, { headers: { 'x-api-key': API_KEY } });
@@ -43,37 +50,53 @@ async function run() {
   for (const slug of slugs) {
     const det = await fetchJson('/donghua/detail/' + slug);
     const info = det.data || det;
-    const epList = extractItems(info).filter(x => x && (x.slug || x.url || x.episode || x.title));
+    if (!info || !info.title) continue;
+    const posterUrl = fixUrl(info.poster || info.image);
+    const epList = extractItems(info).filter(x => x && x.slug && (x.slug.includes('episode') || x.slug.includes('ep-')));
     let item = db.items.find(i => i.slug === slug);
     if (!item) {
       item = {
         slug,
-        title: info.judul || info.title || slug,
-        image: info.poster || info.image || '/img/banner-default.jpg',
-        type: info.tipe || 'Donghua',
+        title: info.title,
+        image: posterUrl,
+        poster: posterUrl,
+        type: 'Donghua',
         status: info.status || 'Ongoing',
-        synopsis: info.sinopsis || '',
-        genres: info.genre || [],
+        rating: info.rating || '8.5',
+        studio: info.studio || '',
+        synopsis: info.synopsis || '',
+        genres: (info.genres || []).map(g => typeof g === 'string' ? g : g.name).filter(Boolean),
         locked: true,
         src: 'anichin-custom',
         episodes: []
       };
       db.items.unshift(item);
+    } else {
+      item.image = posterUrl;
+      item.poster = posterUrl;
     }
     const existSlugs = new Set((item.episodes || []).map(e => e.slug));
     for (const ep of epList) {
-      const epSlug = ep.slug || (ep.url ? ep.url.replace(/\/$/, '').split('/').pop() : '');
-      if (!epSlug || epSlug === slug || existSlugs.has(epSlug)) continue;
-      const stRes = await fetchJson('/donghua/episode/' + epSlug);
+      if (ep.slug === slug || existSlugs.has(ep.slug)) continue;
+      const stRes = await fetchJson('/donghua/episode/' + ep.slug);
       const st = stRes.data || stRes;
-      let streams = Array.isArray(st.servers) ? st.servers : (Array.isArray(st.streams) ? st.streams : []);
-      item.episodes.unshift({
-        slug: epSlug,
-        title: ep.judul || ep.title || epSlug,
-        episode: ep.episode || epSlug,
-        streams,
-        rawStream: st
-      });
+      const servers = (st.servers || []).map(s => ({
+        name: (s.title || 'Server') + ' (' + (s.quality || 'HD') + ')',
+        title: s.title || 'Server',
+        quality: s.quality || 'HD',
+        url: s.url
+      }));
+      if (servers.length > 0 || st.streamUrl) {
+        item.episodes.unshift({
+          slug: ep.slug,
+          title: ep.episode || st.title || ep.slug,
+          episode: ep.episode || ep.slug,
+          streamUrl: st.streamUrl || (servers[0] ? servers[0].url : ''),
+          servers,
+          streams: servers,
+          downloads: st.downloads || []
+        });
+      }
     }
     item.episodeCount = item.episodes.length;
     item.latestEpisode = item.episodes[0]?.episode || String(item.episodes.length);
