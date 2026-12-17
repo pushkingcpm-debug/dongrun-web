@@ -546,19 +546,24 @@ const DongRunAPI = (() => {
       const s_PRE = String(rawSlug(slug) || slug || "").replace(/^(anime|donghua|sanka)-+/i, "");
       const h_PRE = L_PRE.items.find((i) => i.slug === s_PRE || i.slug === slug || s_PRE.endsWith(i.slug) || i.slug.endsWith(s_PRE));
       if (h_PRE) {
+        const epsMapped = (h_PRE.episodes || []).map((ep, idx) => ({
+          slug: ep.slug,
+          title: ep.title || ("Episode " + (ep.episode || (h_PRE.episodes.length - idx))),
+          episode: String(ep.episode || (h_PRE.episodes.length - idx)),
+          date: "Tersedia",
+          src: "donghua"
+        }));
         return {
           ...h_PRE,
+          id: h_PRE.slug,
+          src: "donghua",
           type: "Donghua",
           status: h_PRE.status || "Ongoing",
           rating: h_PRE.rating || "8.5",
+          banner: h_PRE.poster || h_PRE.image,
           synopsis: String(h_PRE.synopsis || "Tidak ada sinopsis."),
           genres: Array.isArray(h_PRE.genres) ? h_PRE.genres : [],
-          episodes: (h_PRE.episodes || []).map((ep, idx) => ({
-            slug: ep.slug,
-            title: ep.title || ("Episode " + (ep.episode || (h_PRE.episodes.length - idx))),
-            episode: String(ep.episode || (h_PRE.episodes.length - idx)),
-            date: "Tersedia"
-          }))
+          episodes: epsMapped
         };
       }
       if (!opt._healed && LEGACY.test(String(slug))) { const d = await this.healDetail(slug, opt); if (d) return d; const e = new Error("Judul ini belum ketemu di sumber baru. Coba cari manual dari Cari/Jelajah."); e.terminal = true; throw e; }
@@ -580,19 +585,6 @@ const DongRunAPI = (() => {
       return hit ? this._detail(hit.slug, { ...opt, _healed: true }) : null;
     },
     async _detail(slug, opt = {}) {
-      const L0 = await local();
-      const rSlug = String(rawSlug(slug) || slug || "").replace(/^(anime|donghua|sanka)-+/i, ""); const hit0 = L0.items.find((i) => i.slug === rSlug || i.slug === slug || rSlug.endsWith(i.slug) || i.slug.endsWith(rSlug));
-      if (hit0) {
-        const base0 = item(hit0);
-        const eps0 = localEpisodes(hit0, L0);
-        return {
-          ...hit0,
-          ...base0,
-          synopsis: String(hit0.synopsis || ""),
-          genres: (hit0.genres || []).map(genreName).filter(Boolean),
-          episodes: eps0,
-        };
-      }
       if (isAnime(slug) || isHub(slug)) { // anime~ / kuindo~ / hub~
         const xs = srcOf(slug), xp = PFX[xs];
         const json = await call(xs, "detail", { slug: rawSlug(slug) }, (j) => !!Sanka.normDetail(j).title, opt);
@@ -759,9 +751,9 @@ const DongRunAPI = (() => {
       }
       const src = srcOf(slug), s = rawSlug(slug), anime = src !== "donghua", pre = PFX[src]; // "anime" di sini = sumber luar (Oploverz/Donghub): tak dicocokkan ke katalog lokal
       const L = await local();
-      if (!anime) { // video diisi manual di data lokal (episodes[].streams / .url)?
+      if (true) { // video diisi manual di data lokal (episodes[].streams / .url)?
         for (const it of L.items) {
-          const e = (it.episodes && it.episodes.length ? localEpisodes(it, L) : []).find((x) => x.slug === slug);
+          const e = (it.episodes && it.episodes.length ? localEpisodes(it, L) : []).find((x) => (x.slug === slug || x.slug === s));
           const urls = e && [].concat(e.streams || [], e.stream || [], e.url || [], e.servers || []).filter(Boolean);
           if (urls && urls.length) return { title: it.title, episode: e.episode, slug, series: { slug: it.slug, title: it.title }, stream: { url: urls[0] }, servers: urls.slice(1).map((url) => ({ url })), downloads: [] };
         }
