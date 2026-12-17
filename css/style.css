@@ -931,3 +931,8 @@ body[data-mode="home"] .app{display:flow-root}
 .pl-qwrap{position:relative}
 .pl-menu{min-width:148px;padding:4px}
 .pl-menu button{padding:6px 10px}
+
+/* FIX_TOPBAR_OVERLAP */
+.topbar { position: sticky !important; top: 0 !important; z-index: 99 !important; background: #0c0c0e !important; }
+main, #app, .view { padding-top: 8px !important; }
+.seg, .mode-tabs, .home-mode { margin-top: 10px !important; position: relative !important; z-index: 10 !important; }
