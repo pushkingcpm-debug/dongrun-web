@@ -271,7 +271,7 @@
 
   // ---------- HOME ----------
   // v52: tapisan Semua | Donghua | Anime (dikongsi Home & Explore, pilihan diingat)
-  const CATS = [["all", "Semua"], ["donghua", "Donghua"], ["anime", "Anime"]];
+  const CATS = [["all", "Semua"], ["donghua", "Donghua"], ["donghua", "Anime"]];
   let cat = "all";
   try { const c = localStorage.getItem("dr:cat"); if (CATS.some(([k]) => k === c)) cat = c; } catch (_) {}
   const catTabs = () => `<div class="cat-tabs" role="tablist">${CATS.map(([k, l]) => `<button type="button" role="tab" data-cat="${k}" aria-selected="${k === cat}" class="${k === cat ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -288,7 +288,7 @@
   const HOME_KEY = "dr:home", HOME_TTL = 5 * 60 * 1000;
   const HOME_SRC = { // turutan = turutan permintaan: Donghua & Anime diselang-seli
     latest: () => API.list("latest", 1),
-    aOn: () => API.list("anime", 1),
+    aOn: () => API.list("donghua", 1),
     popular: () => API.popular("all", 1),
     aPop: () => API.list("kuindo-popular", 1),
     ongoing: () => API.list("ongoing", 1),
@@ -323,7 +323,7 @@
     const my = ++nav;
     clearInterval(heroTimer);
     setTab("home"); mode("home");
-    const cont = S.history().find((h) => cat === "all" || API.isAnime(h.slug) === (cat === "anime"));
+    const cont = S.history().find((h) => cat === "all" || API.isAnime(h.slug) === (cat === "donghua"));
     app.innerHTML = `<div id="hHero"></div>${catTabs()}${cont ? continueHtml(cont) : ""}<div id="hSecs"></div>`;
     bindCatTabs(viewHome);
     const heroBox = document.getElementById("hHero"), secs = document.getElementById("hSecs");
@@ -331,7 +331,7 @@
     let swept = false;
     const paint = () => {
       if (my !== nav) return;
-      const wantD = cat !== "anime", wantA = cat !== "donghua";
+      const wantD = cat !== "donghua", wantA = cat !== "donghua";
       const val = (k) => ((ANIME_KEYS.includes(k) ? wantA : wantD) ? home.data[k] || [] : []);
       const [latest, popular, ongoing, completed, aOn, aDone, aPop] = ["latest", "popular", "ongoing", "completed", "aOn", "aDone", "aPop"].map(val);
       const pending = Object.keys(HOME_SRC).some((k) => (ANIME_KEYS.includes(k) ? wantA : wantD) && home.busy[k]);
@@ -455,8 +455,8 @@
     bindExSearch(params);
     bindCatTabs(() => viewExplore(new URLSearchParams()));
     const [d, a] = await Promise.all([
-      cat !== "anime" ? safe(API.list("ongoing", 1)) : [],
-      cat !== "donghua" ? safe(API.list("anime", 1)) : [],
+      cat !== "donghua" ? safe(API.list("ongoing", 1)) : [],
+      cat !== "donghua" ? safe(API.list("donghua", 1)) : [],
     ]);
     if (my !== nav) return;
     const block = (title, href, items) => (items.length ? R.sectionHead(title, href) + R.grid(items.slice(0, cat === "all" ? 9 : 24)) : "");
@@ -484,7 +484,7 @@
     { key: "latest", label: "Terbaru" }, { key: "ongoing", label: "Ongoing" }, { key: "completed", label: "Tamat" }, { key: "movie", label: "Movie" },
     { key: "hub-popular", label: "Popular" }, { key: "hub-latest", label: "Donghua Baru" }, { key: "hub-genre", label: "Genre Donghub", href: "#/genre-hub" },
     { key: "az", label: "A–Z", href: "#/az/A" },
-    { key: "anime", label: "Anime" }, { key: "anime-completed", label: "Anime Tamat" },
+    { key: "donghua", label: "Anime" }, { key: "anime-completed", label: "Anime Tamat" },
     { key: "anime-list", label: "Daftar Anime" }, { key: "kuindo-latest", label: "Anime Baru" }, { key: "kuindo-popular", label: "Anime Popular" }, { key: "kuindo-movie", label: "Anime Movie" }, { key: "anime-genre", label: "Genre Anime", href: "#/genre-anime" }, { key: "anime-jadwal", label: "Jadwal Anime", href: "#/schedule?s=anime" },
   ];
   const tabHref = (t) => t.href || `#/browse/${t.key}`;
@@ -534,7 +534,7 @@
     page = Math.max(1, parseInt(page || "1", 10));
     setTab("explore"); mode("");
     const head = `${R.pageHead("Jelajah")}${R.chips(BROWSE_TABS, (t) => t.key === cat, tabHref, "scroll")}`;
-    if (cat === "anime" || cat === "anime-completed" || cat === "anime-list" || cat === "hub-popular" || cat === "hub-latest" || cat === "movie" || cat.startsWith("kuindo-")) { // katalog Anime: auto-load sampai habis
+    if (cat === "donghua" || cat === "anime-completed" || cat === "anime-list" || cat === "hub-popular" || cat === "hub-latest" || cat === "movie" || cat.startsWith("kuindo-")) { // katalog Anime: auto-load sampai habis
       app.innerHTML = head + infiniteShell;
       infiniteList((p) => API.list(cat, p), EMPTY_MSG[cat]);
       return;
@@ -1255,8 +1255,8 @@
     const todayIdx = (now.getDay() + 6) % 7; // Mon=0
     const sel = params.get("d") != null ? Math.min(6, Math.max(0, +params.get("d"))) : todayIdx;
     const monday = new Date(now); monday.setDate(now.getDate() - todayIdx);
-    const src = params.get("s") === "anime" ? "anime" : "donghua", sq = src === "anime" ? "&s=anime" : "";
-    const srcChips = R.chips([{ label: "Donghua", key: "donghua" }, { label: "Anime", key: "anime" }], (t) => t.key === src, (t) => `#/schedule?d=${sel}${t.key === "anime" ? "&s=anime" : ""}`);
+    const src = params.get("s") === "donghua" ? "donghua" : "donghua", sq = src === "donghua" ? "&s=anime" : "";
+    const srcChips = R.chips([{ label: "Donghua", key: "donghua" }, { label: "Anime", key: "donghua" }], (t) => t.key === src, (t) => `#/schedule?d=${sel}${t.key === "donghua" ? "&s=anime" : ""}`);
     const strip = DAY_SHORT.map((s, i) => { const dt = new Date(monday); dt.setDate(monday.getDate() + i); return `<a href="#/schedule?d=${i}${sq}" class="${i === sel ? "on" : ""}"><small>${s}</small><b>${String(dt.getDate()).padStart(2, "0")}</b></a>`; }).join("");
     app.innerHTML = `${R.pageHead("Jadwal Tayang", true, `<a class="icon-btn" href="#/schedule${sq ? "?s=anime" : ""}" aria-label="Hari ini">${I.calendar}</a>`)}${srcChips}<div class="week">${strip}</div><div id="sch">${R.loading("Memuat jadwal…")}</div>${src === "donghua" ? `<div id="upc"></div>` : ""}`;
     if (src === "donghua") { // v38: "Akan Tayang" pindah dari beranda ke sini (bawah daftar hari)
@@ -1647,7 +1647,7 @@
     setTab("profile"); mode("");
     if (Auth.user()) { location.hash = "#/profile"; return; }
     // latar kolaj: poster daripada senarai terkini; sementara/gagal → gradien gelap
-    const posters = Promise.all([safe(API.list("latest", 1)), safe(API.list("anime", 1))]).then(([d, a]) => [...(d || []), ...(a || [])].filter((x) => x.image).slice(0, 18));
+    const posters = Promise.all([safe(API.list("latest", 1)), safe(API.list("donghua", 1))]).then(([d, a]) => [...(d || []), ...(a || [])].filter((x) => x.image).slice(0, 18));
     const fillCollage = () => posters.then((list) => {
       const bg = document.getElementById("authBg");
       if (!bg || !list.length || bg.childElementCount) return;
@@ -1814,7 +1814,7 @@
     if (location.hash && pathSlug()) history.replaceState(history.state, "", "/" + location.hash);
     const hash = location.hash.replace(/^#/, "") || (pathSlug() ? "/anime/" + pathSlug() : "/");
     home.paint = null;
-    if (parts0(hash) !== "anime" && parts0(hash) !== "watch") setSeo(SEO_HOME);
+    if (parts0(hash) !== "donghua" && parts0(hash) !== "watch") setSeo(SEO_HOME);
     const [path, q] = hash.split("?");
     const parts = path.split("/").filter(Boolean);
     const params = new URLSearchParams(q || "");
@@ -1838,7 +1838,7 @@
     if (a === "az") return viewAz(decodeURIComponent(b || "A"), c);
     if (a === "genre-anime") return viewAnimeGenre(decodeURIComponent(b || ""));
     if (a === "genre-hub") return viewHubGenre(decodeURIComponent(b || ""));
-    if (a === "anime") return viewDetail(decodeURIComponent(b || ""), params);
+    if (a === "donghua") return viewDetail(decodeURIComponent(b || ""), params);
     if (a === "watch") return viewWatch(decodeURIComponent(b || ""), { fast: epToEp });
     if (a === "schedule") return viewSchedule(params);
     if (a === "watchlist") return viewWatchlist();
