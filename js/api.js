@@ -561,6 +561,19 @@ const DongRunAPI = (() => {
       return hit ? this._detail(hit.slug, { ...opt, _healed: true }) : null;
     },
     async _detail(slug, opt = {}) {
+      const L0 = await local();
+      const hit0 = L0.items.find((i) => i.slug === rawSlug(slug) || i.slug === slug);
+      if (hit0) {
+        const base0 = item(hit0);
+        const eps0 = localEpisodes(hit0, L0);
+        return {
+          ...hit0,
+          ...base0,
+          synopsis: String(hit0.synopsis || ""),
+          genres: (hit0.genres || []).map(genreName).filter(Boolean),
+          episodes: eps0,
+        };
+      }
       if (isAnime(slug) || isHub(slug)) { // anime~ / kuindo~ / hub~
         const xs = srcOf(slug), xp = PFX[xs];
         const json = await call(xs, "detail", { slug: rawSlug(slug) }, (j) => !!Sanka.normDetail(j).title, opt);
