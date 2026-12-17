@@ -802,4 +802,77 @@ const DongRunAPI = (() => {
       return out;
     },
   };
+
+/* PATCH_LOCAL_DONGHUA */
+if (typeof api !== "undefined" && typeof api.detail === "function") {
+  const _origDetail = api.detail.bind(api);
+  api.detail = async function(slug, opt = {}) {
+    try {
+      const L = await local();
+      const clean = String(slug || "").replace(/^\/+|\/+$/g, "");
+      const hit = L.items.find(i => i.slug === clean || i.slug.includes(clean) || clean.includes(i.slug));
+      if (hit && hit.episodes && hit.episodes.length > 0) {
+        return {
+          slug: hit.slug,
+          title: hit.title,
+          image: hit.image || hit.poster,
+          poster: hit.poster || hit.image,
+          banner: hit.poster || hit.image,
+          type: hit.type || "Donghua",
+          status: hit.status || "Ongoing",
+          rating: hit.rating || "8.5",
+          studio: hit.studio || "",
+          synopsis: hit.synopsis || "Tidak ada sinopsis.",
+          genres: hit.genres || [],
+          latestEpisode: hit.latestEpisode,
+          episodeCount: hit.episodes.length,
+          src: "anichin-custom",
+          episodes: hit.episodes.map(e => ({
+            slug: e.slug,
+            title: e.title || e.episode,
+            episode: e.episode || e.title,
+            date: "Tersedia"
+          }))
+        };
+      }
+    } catch (e) {}
+    return _origDetail(slug, opt);
+  };
+}
+if (typeof api !== "undefined" && typeof api.watch === "function") {
+  const _origWatch = api.watch.bind(api);
+  api.watch = async function(epSlug, opt = {}) {
+    try {
+      const L = await local();
+      const clean = String(epSlug || "").replace(/^\/+|\/+$/g, "");
+      for (const item of L.items) {
+        const epIdx = (item.episodes || []).findIndex(e => e.slug === clean);
+        if (epIdx !== -1) {
+          const ep = item.episodes[epIdx];
+          const prevEp = item.episodes[epIdx + 1] ? item.episodes[epIdx + 1].slug : "";
+          const nextEp = epIdx > 0 ? item.episodes[epIdx - 1].slug : "";
+          const streams = (ep.servers || ep.streams || []).map(s => ({
+            server: s.title || s.name || "Server",
+            resolution: s.quality || "1080p",
+            url: s.url
+          }));
+          return {
+            slug: ep.slug,
+            title: item.title + " - " + (ep.title || ep.episode),
+            animeSlug: item.slug,
+            animeTitle: item.title,
+            poster: item.poster || item.image,
+            streamUrl: ep.streamUrl || (streams[0] ? streams[0].url : ""),
+            streams: streams,
+            downloads: ep.downloads || [],
+            prev: prevEp,
+            next: nextEp
+          };
+        }
+      }
+    } catch (e) {}
+    return _origWatch(epSlug, opt);
+  };
+}
+
 })();
