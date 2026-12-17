@@ -18,6 +18,7 @@ const DongRunRender = (() => {
   const IMG_RE = /\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i;
   function findImg(o, depth = 0) {
     if (!o || depth > 2) return "";
+    if (typeof o === "string" && o.startsWith("/api/stream")) return o;
     if (typeof o === "string") return IMG_RE.test(o) || /^(https?:)?(\/\/|\/api\/stream).+(image|img|poster|thumb|cover|cdn|wsrv\.nl|api\/stream)/i.test(o) ? o : "";
     if (typeof o !== "object") return "";
     const keys = Object.keys(o);

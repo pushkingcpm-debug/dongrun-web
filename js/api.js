@@ -542,6 +542,10 @@ const DongRunAPI = (() => {
     },
     // v73: kalau detail gagal (slug lama / bentuk respons beza / sumber tak lagi ada judul itu) → cari judul sama di semua sumber & buka yang jumpa
     async detail(slug, opt = {}) {
+      const L_PRE = await local();
+      const s_PRE = String(rawSlug(slug) || slug || "").replace(/^(anime|donghua|sanka)-+/i, "");
+      const h_PRE = L_PRE.items.find((i) => i.slug === s_PRE || i.slug === slug || s_PRE.endsWith(i.slug) || i.slug.endsWith(s_PRE));
+      if (h_PRE) return this._detail(slug, { ...opt, _healed: true });
       if (!opt._healed && LEGACY.test(String(slug))) { const d = await this.healDetail(slug, opt); if (d) return d; const e = new Error("Judul ini belum ketemu di sumber baru. Coba cari manual dari Cari/Jelajah."); e.terminal = true; throw e; }
       try { return await this._detail(slug, opt); }
       catch (e) {
