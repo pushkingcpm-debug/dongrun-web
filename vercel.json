@@ -5,10 +5,6 @@
       "destination": "/api/auth?p=:p"
     },
     {
-      "source": "/sanka/:path*",
-      "destination": "/api/sanka?__p=:path*"
-    },
-    {
       "source": "/anime/:slug",
       "destination": "/api/page?slug=:slug"
     },
@@ -28,9 +24,6 @@
     },
     "api/dl.js": {
       "maxDuration": 60
-    },
-    "api/sanka.js": {
-      "maxDuration": 30
     },
     "api/stream.js": {
       "maxDuration": 60
