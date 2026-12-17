@@ -1,0 +1,28 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Proxy gambar (/api/img).
+[[redirects]]
+  from = "/api/img"
+  to = "/.netlify/functions/img"
+  status = 200
+
+[[redirects]]
+  from = "/api/frameok"
+  to = "/.netlify/functions/frameok"
+  status = 200
+
+# Proxy SankaVollerei: js/api.js HANYA memanggil /sanka/* (tidak pernah langsung dari browser → IP pengguna tidak terlihat sumber).
+[[redirects]]
+  from = "/sanka/*"
+  to = "https://www.sankavollerei.web.id/anime/:splat"
+  status = 200
+  force = true
+
+
+# v60: laluan /anime/:slug → app (meta dinamik penuh hanya di Vercel)
+[[redirects]]
+  from = "/anime/*"
+  to = "/index.html"
+  status = 200

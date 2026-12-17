@@ -1,0 +1,45 @@
+{
+  "rewrites": [
+    {
+      "source": "/auth/:p",
+      "destination": "/api/auth?p=:p"
+    },
+    {
+      "source": "/sanka/:path*",
+      "destination": "/api/sanka?__p=:path*"
+    },
+    {
+      "source": "/anime/:slug",
+      "destination": "/api/page?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
+  ],
+  "functions": {
+    "api/page.js": {
+      "maxDuration": 15,
+      "includeFiles": "index.html"
+    },
+    "api/sitemap.js": {
+      "maxDuration": 30,
+      "includeFiles": "data/donghua.json"
+    },
+    "api/dl.js": {
+      "maxDuration": 60
+    },
+    "api/sanka.js": {
+      "maxDuration": 30
+    },
+    "api/stream.js": {
+      "maxDuration": 60
+    },
+    "api/resolve.js": {
+      "maxDuration": 30
+    },
+    "api/health.js": {
+      "maxDuration": 45
+    }
+  }
+}

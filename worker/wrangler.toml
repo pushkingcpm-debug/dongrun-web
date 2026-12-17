@@ -1,0 +1,12 @@
+name = "dongrun-resolve"
+main = "resolve-worker.js"
+compatibility_date = "2026-01-01"
+
+# Deploy:
+#   npm i -g wrangler
+#   wrangler login
+#   cd worker && wrangler deploy
+#
+# Lepas deploy, salin URL yang dipulangkan (contoh: https://dongrun-resolve.<subdomain>.workers.dev)
+# dan tampal dalam index.html sebagai window.DR_PROXY2 (lihat nota di bahagian atas resolve-worker.js
+# dan js/app.js — carian "DR_PROXY2").
