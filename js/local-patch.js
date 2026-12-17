@@ -1,4 +1,20 @@
 (function() {
+
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (String(localStorage.getItem(k)).includes("anime")) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      const btns = Array.from(document.querySelectorAll("button, .pill, .tab"));
+      const animeBtn = btns.find(b => b.textContent.trim() === "Anime");
+      const donghuaBtn = btns.find(b => b.textContent.trim() === "Donghua");
+      if (animeBtn) animeBtn.style.display = "none";
+      if (donghuaBtn && !donghuaBtn.classList.contains("active")) donghuaBtn.click();
+    }, 300);
+  });
+
   const fixImg = (u) => {
     u = String(u || "").trim();
     if (!u || u.includes("banner-default")) return u;

@@ -931,6 +931,3 @@ body[data-mode="home"] .app{display:flow-root}
 .pl-qwrap{position:relative}
 .pl-menu{min-width:148px;padding:4px}
 .pl-menu button{padding:6px 10px}
-
-/* Khaskan Donghua Sahaja */
-[data-mode="anime"], button[data-tab="anime"] { display: none !important; }
