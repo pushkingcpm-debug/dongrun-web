@@ -1,42 +1,28 @@
 (function() {
-
-  try {
-    Object.keys(localStorage).forEach(k => {
-      if (String(localStorage.getItem(k)).includes("anime")) localStorage.removeItem(k);
-    });
-  } catch (e) {}
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(() => {
-      const btns = Array.from(document.querySelectorAll("button, .pill, .tab"));
-      const animeBtn = btns.find(b => b.textContent.trim() === "Anime");
-      const donghuaBtn = btns.find(b => b.textContent.trim() === "Donghua");
-      if (animeBtn) animeBtn.style.display = "none";
-      if (donghuaBtn && !donghuaBtn.classList.contains("active")) donghuaBtn.click();
-    }, 300);
-  });
-
   const fixImg = (u) => {
     u = String(u || "").trim();
     if (!u || u.includes("banner-default")) return u;
     if (u.startsWith("https://wsrv.nl")) {
-      const m = u.match(/(https?:\/\/anichin\.[^\s&"']+)/i);
+      const dec = decodeURIComponent(u);
+      const m = dec.match(/(https?:\/\/anichin\.[^\s&"']+)/i);
       if (m) u = m[1];
-      else {
-        const dec = decodeURIComponent(u);
-        const m2 = dec.match(/(https?:\/\/anichin\.[^\s&"']+)/i);
-        if (m2) u = m2[1];
-      }
     }
     if (u.startsWith("//")) u = "https:" + u;
     if (u.startsWith("/wp-content/")) u = "https://anichin.moe" + u;
     if (u.includes("anichin.")) {
-      const proxy = new URL("https://wsrv.nl");
-      proxy.searchParams.set("url", u);
-      proxy.searchParams.set("output", "webp");
-      return proxy.toString();
+      const p = new URL("https://wsrv.nl");
+      p.searchParams.set("url", u);
+      p.searchParams.set("output", "webp");
+      return p.toString();
     }
     return u;
   };
+
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (String(localStorage.getItem(k)).toLowerCase().includes("anime")) localStorage.removeItem(k);
+    });
+  } catch (e) {}
 
   let _dbCache = null;
   async function getLocalDb() {
@@ -120,4 +106,14 @@
       return _origWatch(epSlug, opt);
     };
   }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, .pill, .tab").forEach(b => {
+        const t = b.textContent.trim();
+        if (t === "Anime") b.style.display = "none";
+        if (t === "Donghua" && !b.classList.contains("active")) b.click();
+      });
+    }, 200);
+  });
 })();
