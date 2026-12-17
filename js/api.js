@@ -562,7 +562,7 @@ const DongRunAPI = (() => {
     },
     async _detail(slug, opt = {}) {
       const L0 = await local();
-      const hit0 = L0.items.find((i) => i.slug === rawSlug(slug) || i.slug === slug);
+      const rSlug = String(rawSlug(slug) || slug || "").replace(/^(anime|donghua|sanka)-+/i, ""); const hit0 = L0.items.find((i) => i.slug === rSlug || i.slug === slug || rSlug.endsWith(i.slug) || i.slug.endsWith(rSlug));
       if (hit0) {
         const base0 = item(hit0);
         const eps0 = localEpisodes(hit0, L0);
