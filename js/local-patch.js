@@ -18,16 +18,19 @@
     return u;
   };
 
+  // Pastikan simpanan tempatan sentiasa memilih 'donghua' (bukan 'anime')
   try {
     Object.keys(localStorage).forEach(k => {
-      if (String(localStorage.getItem(k)).toLowerCase().includes("anime")) localStorage.removeItem(k);
+      const v = String(localStorage.getItem(k) || "");
+      if (v === "anime" || v === '"anime"') localStorage.setItem(k, "donghua");
+      if (v.includes('"tab":"anime"')) localStorage.setItem(k, v.replace('"tab":"anime"', '"tab":"donghua"'));
     });
   } catch (e) {}
 
   let _dbCache = null;
   async function getLocalDb() {
     if (_dbCache) return _dbCache;
-    const res = await fetch("data/donghua.json?t=" + Date.now());
+    const res = await fetch("/data/donghua.json?t=" + Date.now());
     _dbCache = await res.json();
     (_dbCache.items || []).forEach(it => {
       it.image = fixImg(it.image);
@@ -107,13 +110,21 @@
     };
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(() => {
-      document.querySelectorAll("button, .pill, .tab").forEach(b => {
-        const t = b.textContent.trim();
-        if (t === "Anime") b.style.display = "none";
-        if (t === "Donghua" && !b.classList.contains("active")) b.click();
-      });
-    }, 200);
-  });
+  // Kemaskan susun atur bar atas & pastikan tab Donghua terus aktif
+  const style = document.createElement("style");
+  style.textContent = `
+    .topbar { z-index: 50 !important; }
+    .mode-switch, .home-tabs, [class*="seg"] { margin-top: 64px !important; position: relative !important; z-index: 10 !important; }
+  `;
+  document.head.appendChild(style);
+
+  setInterval(() => {
+    document.querySelectorAll("button, .pill, .tab").forEach(b => {
+      const t = b.textContent.trim();
+      if (t === "Anime") b.style.display = "none";
+      if (t === "Donghua" && !b.classList.contains("active") && !b.classList.contains("on")) {
+        b.click();
+      }
+    });
+  }, 500);
 })();
